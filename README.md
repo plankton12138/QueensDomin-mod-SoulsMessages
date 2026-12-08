@@ -8,6 +8,7 @@
 | --- | --- |
 | [QDSoulsMessages.zip](https://github.com/plankton12138/QueensDomin-mod-SoulsMessages/releases/latest/download/QDSoulsMessages.zip) | Mod 本体 |
 | [install_mod.ps1](https://github.com/plankton12138/QueensDomin-mod-SoulsMessages/releases/latest/download/install_mod.ps1) | 一键安装脚本（可选） |
+| [uninstall_mod.ps1](https://github.com/plankton12138/QueensDomin-mod-SoulsMessages/releases/latest/download/uninstall_mod.ps1) | 一键卸载脚本（可选） |
 
 ## 功能
 
@@ -79,6 +80,29 @@ QDSoulsMessages : 1
 - `%LOCALAPPDATA%\QDSoulsMessages\ipc\agent.log`
 
 ## 卸载
+
+### 脚本卸载（推荐）
+
+1. 下载 `uninstall_mod.ps1`。
+2. 运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\uninstall_mod.ps1
+```
+
+如需同时清除本地身份、设置和日志：
+
+```powershell
+.\uninstall_mod.ps1 -PurgeData
+```
+
+非默认 Steam 库：
+
+```powershell
+.\uninstall_mod.ps1 -GameDir "D:\SteamLibrary\steamapps\common\QueensDomain"
+```
+
+### 手动卸载
 
 1. 删除 `Mods\QDSoulsMessages` 文件夹
 2. 从 `mods.txt` 删除 `QDSoulsMessages : 1`
