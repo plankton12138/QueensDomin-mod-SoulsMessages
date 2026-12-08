@@ -1,9 +1,10 @@
 ﻿# QDSoulsMessages installer
-# Checks for UE4SS v3.0.1, then installs the mod into the game's Mods folder.
+# Checks for UE4SS v3.0.1, installs it automatically if missing, then installs the mod.
 [CmdletBinding()]
 param(
     [string]$GameDir = "",
     [string]$ZipPath = "",
+    [string]$UE4SSZipPath = "",
     [switch]$Force
 )
 
@@ -15,6 +16,40 @@ function Write-Warn($msg) { Write-Host "[WARN] $msg" -ForegroundColor Yellow }
 function Fail($msg) {
     Write-Host "[FAIL] $msg" -ForegroundColor Red
     exit 1
+}
+
+function Resolve-UE4SSZip {
+    if ($UE4SSZipPath) {
+        if (-not (Test-Path $UE4SSZipPath)) {
+            Fail "指定的 UE4SS 安装包不存在: $UE4SSZipPath"
+        }
+        return (Resolve-Path $UE4SSZipPath).Path
+    }
+    $localCandidates = @(
+        (Join-Path $PSScriptRoot 'zDEV-UE4SS_v3.0.1.zip'),
+        (Join-Path $RepoRoot 'tools\zDEV-UE4SS_v3.0.1.zip')
+    )
+    foreach ($candidate in $localCandidates) {
+        if (Test-Path $candidate) {
+            return (Resolve-Path $candidate).Path
+        }
+    }
+    $downloadUrl = 'https://github.com/UE4SS-RE/RE-UE4SS/releases/download/v3.0.1/zDEV-UE4SS_v3.0.1.zip'
+    $downloadPath = Join-Path $env:TEMP 'zDEV-UE4SS_v3.0.1.zip'
+    Write-Info '未找到本地 UE4SS 安装包，正在从官方 Release 下载...'
+    try {
+        Invoke-WebRequest -Uri $downloadUrl -OutFile $downloadPath -UseBasicParsing -TimeoutSec 300
+    } catch {
+        Fail "UE4SS 下载失败: $($_.Exception.Message)。请手动下载 $downloadUrl 并用 -UE4SSZipPath 指定。"
+    }
+    return $downloadPath
+}
+
+function Set-UE4SSRecommendedSettings($iniPath) {
+    $text = Get-Content $iniPath -Raw
+    $text = [regex]::Replace($text, '(?m)^\s*bUseUObjectArrayCache\s*=.*$', 'bUseUObjectArrayCache = false')
+    $text = [regex]::Replace($text, '(?m)^\s*GraphicsAPI\s*=.*$', 'GraphicsAPI = dx11')
+    Set-Content -Path $iniPath -Value $text -Encoding UTF8
 }
 
 $RepoRoot = Split-Path $PSScriptRoot -Parent
@@ -76,7 +111,32 @@ foreach ($file in $requiredFiles) {
     }
 }
 if ($missing.Count -gt 0) {
-    Fail ("未检测到 UE4SS v3.0.1，缺少: " + ($missing -join ', ') + "。请先安装 UE4SS v3.0.1（tools\zDEV-UE4SS_v3.0.1.zip）。")
+    if ($missing.Count -eq $requiredFiles.Count) {
+        Write-Info '未检测到 UE4SS，开始自动安装 v3.0.1...'
+        $ue4ssZip = Resolve-UE4SSZip
+        Write-Info "使用 UE4SS 安装包: $ue4ssZip"
+        try {
+            Expand-Archive -Path $ue4ssZip -DestinationPath $Win64 -Force
+        } catch {
+            Fail "UE4SS 解压失败: $($_.Exception.Message)"
+        }
+        $autoIni = Join-Path $Win64 'UE4SS-settings.ini'
+        if (Test-Path $autoIni) {
+            Set-UE4SSRecommendedSettings $autoIni
+        }
+        $missing = @()
+        foreach ($file in $requiredFiles) {
+            if (-not (Test-Path $file)) {
+                $missing += (Split-Path $file -Leaf)
+            }
+        }
+        if ($missing.Count -gt 0) {
+            Fail ("UE4SS 自动安装后仍缺少: " + ($missing -join ', '))
+        }
+        Write-Ok 'UE4SS v3.0.1 安装完成'
+    } else {
+        Fail ("UE4SS 安装不完整，缺少: " + ($missing -join ', ') + "。请先修复 UE4SS 安装。")
+    }
 }
 
 $changelog = Join-Path $Win64 'Changelog.md'
