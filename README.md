@@ -107,3 +107,55 @@ powershell -ExecutionPolicy Bypass -File .\uninstall_mod.ps1
 1. 删除 `Mods\QDSoulsMessages` 文件夹
 2. 从 `mods.txt` 删除 `QDSoulsMessages : 1`
 3. 可选：删除 `%LOCALAPPDATA%\QDSoulsMessages` 以重置本地身份和设置
+
+## 服务器配置
+
+本仓库不包含公共服务器。客户端默认连接：
+
+```text
+http://127.0.0.1:8787/qd-api
+```
+
+- 自建服务端：见下方「源码与本地开发」
+- 修改客户端地址：编辑 `%LOCALAPPDATA%\QDSoulsMessages\settings.json` 中的 `server_url`
+- 或设置环境变量 `QD_SERVER_URL`
+
+## 源码与本地开发
+
+| 目录 | 说明 |
+| --- | --- |
+| `mod/QDSoulsMessages` | UE4SS Mod 源码（Lua + 资源） |
+| `mod/QDMessageRecon` | Phase 0 诊断 Probe |
+| `client_agent` | C# HTTP sidecar 源码 |
+| `server` | Python 标准库后端（SQLite） |
+| `scripts` | 构建、部署、安装、卸载脚本 |
+| `docs` | 产品设计与逆向记录 |
+| `data` | 词库 |
+
+### 本地运行服务端
+
+```powershell
+cd server
+python app.py
+```
+
+默认监听 `127.0.0.1:8787`，数据库在 `server/data/messages.db`。
+
+可用环境变量：
+
+- `QD_HOST`
+- `QD_PORT`
+- `QD_DB_PATH`
+- `QD_LEXICON_PATH`
+
+### 构建 HTTP sidecar
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build_agent.ps1
+```
+
+### 部署到游戏目录
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/deploy_mod.ps1
+```

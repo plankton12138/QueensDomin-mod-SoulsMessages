@@ -1,0 +1,21 @@
+# Local runtime / personal data
+logs/
+backups/
+dist/
+tools/
+.uploads/
+data/phase1_settings.json
+data/phase1_local_messages.json
+data/*identity*.json
+data/qd_net/
+server/data/
+*.log
+*.dmp
+*.pem
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
