@@ -110,15 +110,16 @@ powershell -ExecutionPolicy Bypass -File .\uninstall_mod.ps1
 
 ## 服务器配置
 
-本仓库不包含公共服务器。客户端默认连接：
+客户端默认连接：
 
 ```text
-http://127.0.0.1:8787/qd-api
+http://3.149.6.133/qd-api
 ```
 
 - 自建服务端：见下方「源码与本地开发」
 - 修改客户端地址：编辑 `%LOCALAPPDATA%\QDSoulsMessages\settings.json` 中的 `server_url`
 - 或设置环境变量 `QD_SERVER_URL`
+- 当前使用 HTTP，公网传输未加密；后续建议改为域名 + HTTPS
 
 ## 源码与本地开发
 
