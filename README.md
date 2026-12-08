@@ -22,7 +22,7 @@
 ## 前置要求
 
 - 《Queen's Domain》Steam 版
-- **UE4SS v3.0.1**（必须）
+- **UE4SS v3.0.1**（必须；脚本安装时会自动检测，缺失则自动下载安装）
 - 将 `UE4SS.dll`、`dwmapi.dll`、`UE4SS-settings.ini` 放在：
   `QueensDomain\QueensDomain\Binaries\Win64\`
 
@@ -44,7 +44,13 @@ GraphicsAPI = dx11
 powershell -ExecutionPolicy Bypass -File .\install_mod.ps1
 ```
 
-脚本会自动检查 UE4SS v3.0.1、安装 Mod，并写入 `mods.txt`。
+脚本会自动检查 UE4SS v3.0.1；如果未安装，会从 UE4SS 官方 Release 下载并自动安装，然后安装 Mod 并写入 `mods.txt`。
+
+如果已有离线包，可以指定：
+
+```powershell
+.\install_mod.ps1 -UE4SSZipPath ".\zDEV-UE4SS_v3.0.1.zip"
+```
 
 非默认 Steam 库：
 
