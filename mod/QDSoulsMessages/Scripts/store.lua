@@ -4,7 +4,7 @@ local json = require("json")
 local mod_paths = require("mod_paths")
 local net_client = require("net_client")
 
-local DEFAULT_SERVER_URL = os.getenv("QD_SERVER_URL") or "http://127.0.0.1:8787/qd-api"
+local DEFAULT_SERVER_URL = os.getenv("QD_SERVER_URL") or "http://3.149.6.133/qd-api"
 
 local DEFAULT_KEYS = {
     menu = "H",
