@@ -201,7 +201,9 @@ local function place_current_draft()
         write_in_flight = false
         if not created then
             if err == "limit_all_protected" then
-                hud_ui.show_toast("已达10条上限且全部已锁定，请先删除或解锁一条", "10-message limit reached (all locked)", 3.0)
+                local own_limit = store.get_own_message_limit()
+                hud_ui.show_toast(string.format("已达%d条上限且全部已锁定，请先删除或解锁一条", own_limit),
+                    string.format("%d-message limit reached (all locked)", own_limit), 3.0)
             elseif err == "rate_limited" then
                 hud_ui.show_toast("刻写过于频繁，请稍后再试", "Rate limited: wait a few seconds", 2.5)
             else

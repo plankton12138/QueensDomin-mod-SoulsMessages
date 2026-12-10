@@ -27,7 +27,7 @@ LEXICON_PATH = os.environ.get(
     os.path.join(BASE_DIR, "lexicon_v1.json"),
 )
 
-MAX_OWN_MESSAGES = 10
+MAX_OWN_MESSAGES = 15
 MAX_BODY_BYTES = 16384
 PLAYER_ID_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 PLAYER_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{32,128}$")
@@ -256,6 +256,8 @@ class RequestHandler(BaseHTTPRequestHandler):
         pass
 
     def send_json(self, status, payload):
+        if isinstance(payload, dict) and "max_own_messages" not in payload:
+            payload["max_own_messages"] = MAX_OWN_MESSAGES
         raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")

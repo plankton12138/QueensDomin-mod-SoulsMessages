@@ -788,8 +788,9 @@ local function draw_my_messages_tab(hud, bx, by, bw, bh, ui)
     end
 
     local mine = store.get_own_messages()
-    draw_text(hud, tr(string.format("已发布建言 (%d / 10) - 满 10 条自动替换最旧未锁定符文", #mine),
-        string.format("Active Messages (%d / 10) - oldest unlocked replaced after 10", #mine)),
+    local own_limit = store.get_own_message_limit()
+    draw_text(hud, tr(string.format("已发布建言 (%d / %d) - 满 %d 条自动替换最旧未锁定符文", #mine, own_limit, own_limit),
+        string.format("Active Messages (%d / %d) - oldest unlocked replaced after %d", #mine, own_limit, own_limit)),
         C_TEXT_DIM, bx + 28 * ui, by + 90 * ui, pt_sml)
 
     local lx = bx + 24 * ui

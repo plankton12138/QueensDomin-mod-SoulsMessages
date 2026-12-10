@@ -13,9 +13,12 @@ local DEFAULT_KEYS = {
     vote_poor = "K",
 }
 
+local DEFAULT_OWN_MESSAGE_LIMIT = 10
+
 local store = {
     remote_messages = {},
     own_messages = {},
+    own_message_limit = DEFAULT_OWN_MESSAGE_LIMIT,
     net_status = "connecting", -- "offline" | "connecting" | "connected" | "error"
     last_net_error = nil,
     last_sync_key = nil,
@@ -179,6 +182,17 @@ function store.invalidate_sync_cache()
     store.last_sync_clock = -1000.0
 end
 
+local function apply_server_limit(body)
+    local n = (type(body) == "table") and tonumber(body.max_own_messages) or nil
+    if n and n > 0 then
+        store.own_message_limit = math.floor(n)
+    end
+end
+
+function store.get_own_message_limit()
+    return store.own_message_limit or DEFAULT_OWN_MESSAGE_LIMIT
+end
+
 function store.init_network()
     if not store.settings.online then
         store.net_status = "offline"
@@ -219,6 +233,7 @@ function store.sync_mine(on_done)
             return
         end
         if ok and type(body) == "table" and body.ok and type(body.messages) == "table" then
+            apply_server_limit(body)
             store.own_messages = body.messages
             store.net_status = "connected"
             store.last_net_error = nil
@@ -276,6 +291,7 @@ function store.sync_area(map_name, cx, cy, force, on_done)
             return
         end
         if ok and type(body) == "table" and body.ok and type(body.messages) == "table" then
+            apply_server_limit(body)
             local remotes = {}
             local mine_by_id = {}
             for _, m in ipairs(store.own_messages) do
@@ -323,10 +339,11 @@ function store.create_message_async(payload, cb)
     }
     net_client.request("POST", server_base() .. "/v1/messages", req_body, function(ok, status, body, err)
         if ok and type(body) == "table" and body.ok and type(body.message) == "table" then
+            apply_server_limit(body)
             store.net_status = "connected"
             store.last_net_error = nil
             store.own_messages[#store.own_messages + 1] = body.message
-            if #store.own_messages > 10 then
+            if #store.own_messages > store.get_own_message_limit() then
                 store.sync_mine()
             end
             store.invalidate_sync_cache()
